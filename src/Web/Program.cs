@@ -77,7 +77,11 @@ builder.Services.AddMvc(options =>
              new SlugifyParameterTransformer()));
 
 });
-builder.Services.AddControllersWithViews();
+var mvcBuilder = builder.Services.AddControllersWithViews();
+if (builder.Environment.IsDevelopment() || builder.Environment.EnvironmentName == "Docker")
+{
+    mvcBuilder.AddRazorRuntimeCompilation();
+}
 builder.Services.AddRazorPages(options =>
 {
     options.Conventions.AuthorizePage("/Basket/Checkout");

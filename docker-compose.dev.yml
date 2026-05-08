@@ -1,0 +1,94 @@
+services:
+  eshopwebmvc:
+    image: ${DOCKER_REGISTRY-}eshopwebmvc-dev
+    build:
+      context: .
+      dockerfile: src/Web/Dockerfile.dev
+    working_dir: /workspace/src/Web
+    command: dotnet watch run --no-launch-profile --project Web.csproj --urls http://0.0.0.0:8080
+    environment:
+      ASPNETCORE_ENVIRONMENT: Docker
+      ASPNETCORE_URLS: http://+:8080
+      DOTNET_USE_POLLING_FILE_WATCHER: "1"
+      DOTNET_WATCH_RESTART_ON_RUDE_EDIT: "1"
+    ports:
+      - "5106:8080"
+    volumes:
+      - .:/workspace
+      - nuget-packages:/root/.nuget/packages
+      - web-bin:/workspace/src/Web/bin
+      - web-obj:/workspace/src/Web/obj
+      - web-applicationcore-bin:/workspace/src/ApplicationCore/bin
+      - web-applicationcore-obj:/workspace/src/ApplicationCore/obj
+      - web-infrastructure-bin:/workspace/src/Infrastructure/bin
+      - web-infrastructure-obj:/workspace/src/Infrastructure/obj
+      - blazoradmin-bin:/workspace/src/BlazorAdmin/bin
+      - blazoradmin-obj:/workspace/src/BlazorAdmin/obj
+      - blazorshared-bin:/workspace/src/BlazorShared/bin
+      - blazorshared-obj:/workspace/src/BlazorShared/obj
+      - ~/.aspnet/https:/root/.aspnet/https:ro
+      - ~/.microsoft/usersecrets:/root/.microsoft/usersecrets:ro
+    depends_on:
+      - sqlserver
+
+  eshoppublicapi:
+    image: ${DOCKER_REGISTRY-}eshoppublicapi-dev
+    build:
+      context: .
+      dockerfile: src/PublicApi/Dockerfile.dev
+    working_dir: /workspace/src/PublicApi
+    command: dotnet watch run --no-launch-profile --project PublicApi.csproj --urls http://0.0.0.0:8080
+    environment:
+      ASPNETCORE_ENVIRONMENT: Docker
+      ASPNETCORE_URLS: http://+:8080
+      DOTNET_USE_POLLING_FILE_WATCHER: "1"
+      DOTNET_WATCH_RESTART_ON_RUDE_EDIT: "1"
+    ports:
+      - "5200:8080"
+    volumes:
+      - .:/workspace
+      - nuget-packages:/root/.nuget/packages
+      - publicapi-bin:/workspace/src/PublicApi/bin
+      - publicapi-obj:/workspace/src/PublicApi/obj
+      - publicapi-applicationcore-bin:/workspace/src/ApplicationCore/bin
+      - publicapi-applicationcore-obj:/workspace/src/ApplicationCore/obj
+      - publicapi-infrastructure-bin:/workspace/src/Infrastructure/bin
+      - publicapi-infrastructure-obj:/workspace/src/Infrastructure/obj
+      - publicapi-blazorshared-bin:/workspace/src/BlazorShared/bin
+      - publicapi-blazorshared-obj:/workspace/src/BlazorShared/obj
+      - ~/.aspnet/https:/root/.aspnet/https:ro
+      - ~/.microsoft/usersecrets:/root/.microsoft/usersecrets:ro
+    depends_on:
+      - sqlserver
+
+  sqlserver:
+    image: mcr.microsoft.com/azure-sql-edge
+    environment:
+      SA_PASSWORD: "@someThingComplicated1234"
+      ACCEPT_EULA: "Y"
+    ports:
+      - "1433:1433"
+    volumes:
+      - sqlserver-data:/var/opt/mssql
+
+volumes:
+  nuget-packages:
+  sqlserver-data:
+  web-bin:
+  web-obj:
+  publicapi-bin:
+  publicapi-obj:
+  web-applicationcore-bin:
+  web-applicationcore-obj:
+  web-infrastructure-bin:
+  web-infrastructure-obj:
+  publicapi-applicationcore-bin:
+  publicapi-applicationcore-obj:
+  publicapi-infrastructure-bin:
+  publicapi-infrastructure-obj:
+  publicapi-blazorshared-bin:
+  publicapi-blazorshared-obj:
+  blazoradmin-bin:
+  blazoradmin-obj:
+  blazorshared-bin:
+  blazorshared-obj:

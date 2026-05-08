@@ -1,0 +1,21 @@
+FROM mcr.microsoft.com/dotnet/sdk:8.0
+
+WORKDIR /workspace
+
+ENV DOTNET_USE_POLLING_FILE_WATCHER=1
+ENV DOTNET_WATCH_RESTART_ON_RUDE_EDIT=1
+
+COPY global.json ./
+COPY Directory.Packages.props ./
+COPY src/ApplicationCore/ApplicationCore.csproj ./src/ApplicationCore/
+COPY src/Infrastructure/Infrastructure.csproj ./src/Infrastructure/
+COPY src/BlazorShared/BlazorShared.csproj ./src/BlazorShared/
+COPY src/BlazorAdmin/BlazorAdmin.csproj ./src/BlazorAdmin/
+COPY src/Web/Web.csproj ./src/Web/
+
+RUN dotnet restore src/Web/Web.csproj
+
+WORKDIR /workspace/src/Web
+EXPOSE 8080
+
+CMD ["dotnet", "watch", "run", "--no-launch-profile", "--project", "Web.csproj", "--urls", "http://0.0.0.0:8080"]
